@@ -1,0 +1,32 @@
+{
+  "name": "pdf-compress",
+  "version": "1.0.0",
+  "description": "Web app that compresses a PDF by a user-chosen percentage while keeping text and vectors untouched",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "desktop": "electron desktop/main.js",
+    "cli": "node bin/pdfcompress.js",
+    "test": "node --test test/*.test.js",
+    "samples": "node test/fixtures/make-fixture.js",
+    "test:ui": "electron test/ui-smoke.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "pako": "^3.0.3",
+    "pdf-lib": "^1.17.1",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2"
+  },
+  "bin": {
+    "pdfcompress": "bin/pdfcompress.js"
+  }
+}

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PDF Compressor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="card">
+    <h1>PDF Compressor</h1>
+    <p class="sub">Choose how much smaller your PDFs should be. Text, fonts and vector graphics are never altered. Only embedded images are re-encoded, and only as much as needed.</p>
+    <p class="local">🔒 Processed entirely on this computer. Your PDFs are never sent to the internet or saved to disk.</p>
+
+    <label id="drop" class="drop" for="file">
+      <input id="file" type="file" accept="application/pdf,.pdf" multiple hidden />
+      <span id="dropText">Drop PDFs here or <u>browse</u> <span class="muted">(up to 20 files, 100 MB each)</span></span>
+    </label>
+
+    <section class="settings">
+      <div class="segmented" role="tablist" aria-label="Target type">
+        <button type="button" role="tab" id="modePercent" class="active" aria-selected="true">Percentage</button>
+        <button type="button" role="tab" id="modeSize" aria-selected="false">Target size</button>
+      </div>
+
+      <div id="panelPercent" class="field">
+        <label for="percentRange">Reduce size by</label>
+        <div class="percent-row">
+          <input id="percentRange" type="range" min="1" max="90" value="30" />
+          <input id="percentNum" type="number" min="1" max="90" value="30" />
+          <span>%</span>
+        </div>
+      </div>
+
+      <div id="panelSize" class="field" hidden>
+        <label for="targetMB">Make each file at most</label>
+        <div class="percent-row">
+          <input id="targetMB" type="number" min="0.01" step="0.1" value="2" />
+          <select id="targetUnit" aria-label="Size unit">
+            <option value="1024">KB</option>
+            <option value="1048576" selected>MB</option>
+            <option value="1073741824">GB</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="estimate">
+        <div><span class="muted" id="estOrigLabel">Current size</span><strong id="estOrig">—</strong></div>
+        <div class="arrow">→</div>
+        <div><span class="muted" id="estFinalLabel">Size after compression</span><strong id="estFinal">—</strong></div>
+      </div>
+      <p id="targetInfo" class="muted small">Select a file to see the size after compression.</p>
+
+      <details class="advanced">
+        <summary>Advanced: quality limits</summary>
+        <div class="adv-grid">
+          <label for="minQuality">Minimum image quality
+            <select id="minQuality">
+              <option value="0">Off (best fit)</option>
+              <option value="60">60: good</option>
+              <option value="70">70: very good</option>
+              <option value="80">80: excellent</option>
+              <option value="90">90: near-lossless</option>
+            </select>
+          </label>
+          <label for="minDpi">Minimum resolution
+            <select id="minDpi">
+              <option value="0">Off (best fit)</option>
+              <option value="72">72 DPI: screen</option>
+              <option value="100">100 DPI</option>
+              <option value="150">150 DPI: ebook / office print</option>
+              <option value="200">200 DPI</option>
+              <option value="300">300 DPI: high-quality print</option>
+            </select>
+          </label>
+        </div>
+        <p class="muted small">Compression stops at these limits even if the target isn't reached yet.</p>
+      </details>
+    </section>
+
+    <button id="go" type="button" class="primary" disabled>
+      <span class="spinner" hidden></span><span class="label">Compress</span>
+    </button>
+
+    <p id="error" class="error" hidden></p>
+
+    <ul id="files" class="files"></ul>
+
+    <button id="zipAll" type="button" class="secondary" hidden>Download all (ZIP)</button>
+  </main>
+
+  <div id="confirm" class="modal" hidden role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <div class="modal-box dialog">
+      <h2 id="confirmTitle">Compress again?</h2>
+      <p id="confirmText"></p>
+      <div class="dialog-actions">
+        <button type="button" id="confirmCancel" class="secondary">Cancel</button>
+        <button type="button" id="confirmNew" class="secondary" hidden>Only new files</button>
+        <button type="button" id="confirmAll" class="primary">Compress again</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="preview" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal-box">
+      <header>
+        <h2 id="previewTitle">Preview</h2>
+        <button type="button" id="previewClose" class="icon" aria-label="Close preview">✕</button>
+      </header>
+      <div class="compare">
+        <figure>
+          <figcaption>Original <span id="pvOrigSize" class="muted"></span></figcaption>
+          <iframe id="pvOrig" title="Original PDF"></iframe>
+        </figure>
+        <figure>
+          <figcaption>Compressed <span id="pvNewSize" class="muted"></span></figcaption>
+          <iframe id="pvNew" title="Compressed PDF"></iframe>
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <template id="fileRow">
+    <li class="file">
+      <div class="file-head">
+        <span class="file-name"></span>
+        <span class="file-size muted"></span>
+        <span class="badge"></span>
+        <button type="button" class="icon remove" aria-label="Remove file">✕</button>
+      </div>
+      <div class="bar" hidden><div class="bar-fill"></div></div>
+      <p class="msg muted small"></p>
+      <div class="result" hidden>
+        <div class="sizes">
+          <div><span class="muted">Original</span><strong class="r-orig"></strong></div>
+          <div class="arrow">→</div>
+          <div><span class="muted">Target</span><strong class="r-target"></strong></div>
+          <div class="arrow">→</div>
+          <div><span class="muted">Final size</span><strong class="r-final"></strong></div>
+        </div>
+        <p class="r-summary small"></p>
+        <p class="note-warn small" hidden></p>
+        <div class="actions">
+          <button type="button" class="secondary preview-btn">Preview</button>
+          <a class="btn download-btn">Download</a>
+        </div>
+      </div>
+    </li>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
