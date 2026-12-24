@@ -10,7 +10,8 @@
     "cli": "node bin/pdfcompress.js",
     "test": "node --test test/*.test.js",
     "samples": "node test/fixtures/make-fixture.js",
-    "test:ui": "electron test/ui-smoke.js"
+    "test:ui": "electron test/ui-smoke.js",
+    "build:exe": "electron-builder --win portable"
   },
   "engines": {
     "node": ">=22"
@@ -24,9 +25,45 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "electron": "^45.8.2"
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
   },
   "bin": {
     "pdfcompress": "bin/pdfcompress.js"
+  },
+  "build": {
+    "appId": "local.pdfcompress",
+    "productName": "PDF Compressor",
+    "directories": {
+      "output": "dist"
+    },
+    "extraMetadata": {
+      "main": "desktop/main.js"
+    },
+    "files": [
+      "desktop/main.js",
+      "server.js",
+      "src/**",
+      "public/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/sharp/**",
+      "node_modules/@img/**"
+    ],
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "PDF-Compressor-${version}-portable.exe"
+    }
   }
 }
