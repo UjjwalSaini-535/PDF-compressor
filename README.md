@@ -13,6 +13,7 @@ It comes as a **desktop app (.exe)**, a **web app** that runs on your own comput
 - [Features](#features)
 - [Download and run (Windows .exe)](#download-and-run-windows-exe)
 - [Run from source](#run-from-source)
+- [Create the .exe yourself](#create-the-exe-yourself)
 - [Using the app](#using-the-app)
 - [Command line](#command-line)
 - [How it keeps quality](#how-it-keeps-quality)
@@ -85,6 +86,92 @@ To get some sample PDFs to try (a photo document, a scan, a CMYK file, a form, d
 ```bash
 npm run samples      # writes them to test/fixtures/
 ```
+
+## Create the .exe yourself
+
+Follow these steps to build the Windows `.exe` from the source code. You only need to do this to make a new .exe, for example after changing the code; to just use the app, download a ready-made .exe.
+
+### What you need
+
+- **Windows 10 or 11, 64-bit.**
+- **Node.js 22 or newer.** Download the LTS version from [nodejs.org](https://nodejs.org) and install it with the default options.
+- **About 1.5 GB of free disk space** for the dependencies, Electron and the build output.
+- **An internet connection for the first build,** which downloads Electron and the packaging tools (about 200 MB). Later builds reuse them.
+
+### Steps
+
+1. **Check that Node.js is installed.** Open a new terminal (PowerShell or Command Prompt) and run:
+
+   ```powershell
+   node --version
+   npm --version
+   ```
+
+   Both should print a version number, and Node's should be `v22` or higher.
+
+2. **Get the code and open its folder.** With Git:
+
+   ```powershell
+   git clone <your-repo-url>
+   cd "PDF compress"
+   ```
+
+   Without Git, download the repository as a ZIP from GitHub (**Code → Download ZIP**), extract it, and `cd` into the extracted folder.
+
+3. **Install the dependencies.** This takes a few minutes the first time:
+
+   ```powershell
+   npm install
+   ```
+
+4. **(Optional) Try the app before packaging it:**
+
+   ```powershell
+   npm run desktop
+   ```
+
+   A window opens with the app. Close it when you're done.
+
+5. **Build the .exe:**
+
+   ```powershell
+   npm run build:exe
+   ```
+
+   The first build takes a few minutes. It's finished when the last line mentions `PDF-Compressor-<version>-portable.exe`.
+
+6. **Find the file.** It's created in the `dist` folder:
+
+   ```
+   dist\PDF-Compressor-1.0.0-portable.exe      (about 110 MB)
+   ```
+
+   To open the folder in File Explorer:
+
+   ```powershell
+   explorer dist
+   ```
+
+7. **Test it.** Double-click the .exe. On first launch Windows may show **"Windows protected your PC"**; click **More info → Run anyway**. The portable .exe takes about 15–20 seconds to open, because it unpacks itself first.
+
+8. **Keep or share it.** Copy the .exe anywhere, for example a USB stick, Google Drive or OneDrive, or attach it to a **GitHub Release**. Don't commit it to the repository: GitHub rejects files over 100 MB, and `.gitignore` already excludes `dist/` and `*.exe`.
+
+### Good to know
+
+- **Version number:** change `"version"` in `package.json` before building, and the file name changes with it, for example `PDF-Compressor-1.1.0-portable.exe`.
+- **Rebuilding after code changes:** run `npm run build:exe` again. The new .exe replaces the old one in `dist/`.
+- **Leftover files:** `dist\win-unpacked\` and `dist\builder-debug.yml` are by-products of the build and safe to delete. `win-unpacked\PDF Compressor.exe` is handy for quick testing, because it starts in a second or two without unpacking.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `'node'` or `'npm' is not recognized` | Node.js isn't installed, or the terminal was opened before installing it. Install Node.js, then open a **new** terminal. |
+| The build fails with `EBUSY` / "file is in use" | The app is still running. Close every PDF Compressor window, or end it in Task Manager, then build again. |
+| The build fails with "Cannot create symbolic link" | Turn on **Developer Mode** (Windows Settings → *For developers*) or run the terminal **as Administrator**, then build again. |
+| Downloads fail during the build | Check your internet connection or proxy and run `npm run build:exe` again. |
+| Antivirus deletes or blocks the .exe | Unsigned apps are sometimes flagged. Allow the file in your antivirus, or build again and add an exception for the `dist` folder. |
+| The .exe opens but nothing appears for a while | That's normal for the portable build: wait 15–20 seconds while it unpacks. |
 
 ## Using the app
 
@@ -208,13 +295,7 @@ Set `PDFC_DEBUG=1` to log why a particular image couldn't be re-encoded.
 
 ### Building the .exe
 
-```bash
-npm run build:exe
-```
-
-This produces `dist/PDF-Compressor-<version>-portable.exe` (about 110 MB). The build settings are in the `"build"` section of `package.json`. The image library (sharp) is unpacked from the app archive so its native code can load.
-
-`dist/` and `*.exe` are git-ignored. GitHub rejects files over 100 MB in a normal push, so publish the .exe as a **Release** attachment instead.
+See [Create the .exe yourself](#create-the-exe-yourself) for the step-by-step guide. The build settings are in the `"build"` section of `package.json`. The image library (sharp) is unpacked from the app archive so its native code can load.
 
 ### Project layout
 
